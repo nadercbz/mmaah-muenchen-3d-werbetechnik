@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mmaah München Hohenzollernstraße · 3D für die Werbetechnik</title>
+<style>
+  :root { --bg:#0e0e10; --glas:rgba(20,20,24,.7); --rand:rgba(255,255,255,.14); --text:#f4f2ee; --dim:#b3afa8; --orange:#FF4005; --aub:#4F0423; --blau:#3B8BFF; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; overflow:hidden; }
+  canvas { display:block; touch-action:none; }
+  [hidden] { display:none !important; }
+  .glas { background:var(--glas); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--rand); }
+  #kopf { position:fixed; top:max(14px, env(safe-area-inset-top)); left:16px; border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:10px; z-index:3; }
+  #kopf b { font-weight:900; letter-spacing:.02em; } #kopf span { color:var(--dim); font-size:13px; }
+  #kopf a { color:#fff; background:var(--aub); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:800; text-decoration:none; margin-left:6px; }
+  .punkt { width:10px; height:10px; border-radius:50%; background:var(--orange); box-shadow:0 0 12px var(--orange); }
+  #laufen { position:fixed; top:max(14px, env(safe-area-inset-top)); right:16px; z-index:4; font-size:17px; padding:14px 22px; background:var(--blau); border-color:var(--blau);
+    box-shadow:0 6px 24px rgba(59,139,255,.45); }
+  #laufen.an { background:var(--orange); border-color:var(--orange); box-shadow:0 6px 24px rgba(255,64,5,.45); }
+  #hilfe { position:fixed; top:calc(max(14px, env(safe-area-inset-top)) + 64px); right:16px; color:var(--text); font-size:14px; border-radius:14px; padding:12px 14px; line-height:1.55; max-width:290px; z-index:3; }
+  #hilfe b { color:#ffb39a; }
+  #leiste { position:fixed; left:16px; right:16px; bottom:max(14px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; z-index:3; }
+  .reihe { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; align-items:center; padding-bottom:2px; }
+  .reihe::-webkit-scrollbar { display:none; }
+  .label { flex:none; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); width:96px; }
+  button { font:inherit; font-size:14px; font-weight:700; color:var(--text); border-radius:999px; padding:10px 15px; white-space:nowrap; cursor:pointer; flex:none; }
+  button:hover { border-color:rgba(255,255,255,.35); }
+  button.an { background:var(--orange); border-color:var(--orange); }
+  button i { font-style:normal; font-weight:900; color:#ffb39a; margin-right:6px; }
+  button.an i { color:#fff; }
+  #fpkreuz { position:fixed; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px rgba(0,0,0,.35); pointer-events:none; z-index:3; }
+  #fpjoy { position:fixed; width:110px; height:110px; margin:-55px 0 0 -55px; border-radius:50%; border:2px solid rgba(255,255,255,.45); background:rgba(20,20,24,.35); pointer-events:none; z-index:3; }
+  #fpjoy i { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:rgba(255,255,255,.85); }
+  #laden { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:var(--bg); z-index:9; transition:opacity .6s; }
+  #laden .balken { width:min(320px, 70vw); height:4px; background:#26262a; border-radius:4px; overflow:hidden; }
+  #laden .balken i { display:block; height:100%; width:0; background:var(--orange); transition:width .2s; }
+  #laden small { color:var(--dim); }
+  @media (max-width:700px) { #kopf span { display:none; } .label { width:auto; } button { font-size:13px; padding:9px 13px; } #laufen { font-size:15px; padding:12px 16px; }
+    #hilfe { top:auto; bottom:calc(max(14px, env(safe-area-inset-bottom)) + 108px); left:16px; right:16px; max-width:none; font-size:13px; } }
+</style>
+</head>
+<body>
+<div id="laden"><div style="font-weight:900;font-size:22px">Mmaah München</div><div class="balken"><i id="fortschritt"></i></div><small id="status">Modell wird geladen</small></div>
+<div id="kopf" class="glas"><div class="punkt"></div><b>MMAAH MÜNCHEN</b><span>Hohenzollernstraße 11</span><a href="https://nadercbz.github.io/mmaah-muenchen-druckdaten/" target="_blank">Druckdaten</a></div>
+<button id="laufen" class="glas">🚶 Selbst durch den Laden laufen</button>
+<div id="hilfe" class="glas"></div>
+<div id="fpkreuz" hidden></div><div id="fpjoy" hidden><i></i></div>
+<div id="leiste">
+  <div class="reihe"><span class="label">Werbeanlagen</span><div class="reihe" id="werbung"></div></div>
+  <div class="reihe"><span class="label">Ansichten</span><div class="reihe" id="ansichten"></div></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Einfache Fassung für die Werbetechnik: nur der aktuelle Stand (Tresen A, Scheiben Outline weiß), keine Varianten, kein Archiv.
+const NAMEN = {
+  '01_Fassade_Strasse': 'Fassade', '02_Fassade_schraeg': 'Straße schräg', '03_Eingang': 'Eingang', '04_Innen_vom_Eingang': 'Vom Eingang',
+  '06_Theke': 'Theke', '07_Sitzbank_Logo': 'Sitzbank Logo', '08_Sitzbank_Nord': 'Sitzbank Neon', '09_Kueche_Kochlinie': 'Küche',
+  '10_Kueche_vom_Durchgang': 'Küche Insel', '11_Blick_nach_draussen': 'Blick nach draußen', '12_Nordnische': 'Nordnische', '13_EAT_Korean_3D': 'EAT KOREAN', '14_Tresen': 'Tresen'
+};
+// Kamera direkt auf jede Werbeanlage (Nummern wie in den Druckdaten)
+const WERBUNG = [
+  { nr: 'A1', name: 'Neon Fenster', pos: [14.6, 1.25, 4.45], ziel: [11.0, 1.35, 4.45], fov: 55 },
+  { nr: 'A2', name: 'Neon Nordwand', pos: [9.6, 1.6, 5.6], ziel: [9.85, 1.8, 0.3], fov: 50 },
+  { nr: 'A3', name: 'Neon Tresen', view: '14_Tresen' },
+  { nr: 'B1', name: 'Fenster links', pos: [15.6, 1.35, 8.17], ziel: [11.9, 1.3, 8.17], fov: 50 },
+  { nr: 'B2 B3', name: 'Fenster rechts', pos: [15.2, 1.35, 2.0], ziel: [11.9, 1.25, 2.0], fov: 50 },
+  { nr: 'C1', name: 'Tresen Wappen', view: '04_Innen_vom_Eingang' },
+  { nr: 'C2', name: 'Seoul Outline', view: '12_Nordnische' },
+  { nr: 'C3', name: 'EAT KOREAN Lettern', view: '13_EAT_Korean_3D' },
+  { nr: 'C4', name: '먹자 Kühlschrank', pos: [10.6, 1.7, 4.34], ziel: [7.34, 2.05, 4.34], fov: 58 },
+  { nr: 'D1', name: 'Logo Schild', pos: [17.6, 1.9, 5.07], ziel: [12.0, 2.75, 5.07], fov: 45 },
+  { nr: 'D2', name: 'Nasenschild', pos: [15.8, 1.6, 0.4], ziel: [12.6, 2.55, 3.48], fov: 45 },
+];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const himmel = document.createElement('canvas'); himmel.width = 2; himmel.height = 256;
+const hg = himmel.getContext('2d'); const grad = hg.createLinearGradient(0, 0, 0, 256);
+grad.addColorStop(0, '#7fa6d6'); grad.addColorStop(0.55, '#c9d9ea'); grad.addColorStop(1, '#e8e4dc');
+hg.fillStyle = grad; hg.fillRect(0, 0, 2, 256);
+const himmelTex = new THREE.CanvasTexture(himmel); himmelTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = himmelTex;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.03, 600);
+camera.position.set(25.2, 1.05, 4.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.target.set(12, 2.7, 4.7);
+controls.maxDistance = 90; controls.minDistance = 0.3;
+controls.zoomToCursor = true; controls.screenSpacePanning = true;
+
+let ansichten = [], lmMax = 4;
+const fortschritt = document.getElementById('fortschritt'), status = document.getElementById('status');
+const hilfe = document.getElementById('hilfe');
+const istTouch = matchMedia('(pointer: coarse)').matches;
+const HILFE_ORBIT = istTouch
+  ? '<b>Umschauen</b><br>Ein Finger: drehen · Zwei Finger: verschieben und zoomen<br>Unten auf eine Werbeanlage tippen, die Kamera springt hin.<br>Oben rechts: selbst durch den Laden laufen.'
+  : '<b>Umschauen</b><br>Ziehen: drehen · Rechts ziehen: verschieben · Mausrad: zoomen<br>Unten auf eine Werbeanlage klicken, die Kamera springt hin.<br>Oben rechts: selbst durch den Laden laufen.';
+const HILFE_FP = istTouch
+  ? '<b>Laufen</b><br>Linker Daumen: laufen<br>Rechts ziehen: umschauen<br>Oben rechts: zurück zur freien Kamera'
+  : '<b>Laufen</b><br>Einmal ins Bild klicken, dann steuert die Maus den Blick<br>W A S D oder Pfeiltasten: laufen · Shift: schneller<br>Esc: Maus frei · Knopf oben rechts: beenden';
+hilfe.innerHTML = HILFE_ORBIT;
+
+async function start() {
+  const info = await fetch('modell/ansichten.json?v=202612091236').then(r => r.json());
+  ansichten = info.ansichten; lmMax = info.lmMax;
+  const lmTex = [], tl = new THREE.TextureLoader();
+  for (let i = 0; i < info.lightmaps; i++) {
+    const t = await tl.loadAsync(`modell/lm_${i}.jpg?v=202612091236`);
+    t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+    lmTex.push(t);
+  }
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync('modell/laden.glb?v=202612091236', e => {
+    if (e.total) fortschritt.style.width = (100 * e.loaded / e.total).toFixed(1) + '%';
+    status.textContent = 'Modell wird geladen ' + (e.loaded / 1e6).toFixed(1) + ' MB';
+  });
+  const weg = [];
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const tag = (o.userData && o.userData.tag) || (o.parent && o.parent.userData && o.parent.userData.tag) || 'laden';
+    // nur der aktuelle Stand: Tresen B und C und die Food Scheiben fliegen raus
+    if (tag === 'variante_b' || tag === 'variante_c' || tag === 'folie_food') { weg.push(o); return; }
+    const m = o.material;
+    const lm = m.userData ? m.userData.lightmap : -1;
+    const metall = m.userData ? (m.userData.metall || 0) : 0;
+    if (lm >= 0 && lmTex[lm]) { m.lightMap = lmTex[lm]; m.lightMapIntensity = lmMax * Math.PI; m.envMapIntensity = metall > 0.3 ? 0.9 : 0.12; }
+    else m.envMapIntensity = m.transparent ? 1.0 : 0.6;
+    if (m.clearcoat > 0) m.envMapIntensity = 0.75;
+    if (m.name && m.name.startsWith('logo_weiss')) { m.emissive.set(0); m.lightMapIntensity *= 0.5; m.color.set('#e9e4dc'); }
+    if (m.name && m.name.startsWith('dekor')) { m.envMapIntensity = 0.35; m.side = THREE.DoubleSide; o.renderOrder = 1; }
+    if (m.transparent) { m.depthWrite = false; if (!o.renderOrder) o.renderOrder = 2; }
+    if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  });
+  weg.forEach(o => o.removeFromParent());
+  scene.add(gltf.scene);
+  scene.add(new THREE.HemisphereLight(0xfff6ea, 0x8a8178, 0.35));
+  window.mm = { scene, camera, controls, THREE };
+  baueKnoepfe();
+  setzeAnsicht(ansichten[0], 0);
+  const l = document.getElementById('laden'); l.style.opacity = 0; setTimeout(() => l.remove(), 700);
+}
+
+function knopf(box, html, a) {
+  const b = document.createElement('button'); b.className = 'glas'; b.innerHTML = html;
+  b.onclick = () => { if (fp.an) fpEnde(); setzeAnsicht(a, 1.2); markiere(b); };
+  box.appendChild(b); return b;
+}
+function baueKnoepfe() {
+  const nachName = n => ansichten.find(a => a.name === n);
+  WERBUNG.forEach(w => { const a = w.view ? nachName(w.view) : w; if (a) knopf(document.getElementById('werbung'), `<i>${w.nr}</i>${w.name}`, a); });
+  ansichten.forEach((a, i) => { const b = knopf(document.getElementById('ansichten'), NAMEN[a.name] || a.name, a); if (i === 0) b.classList.add('an'); });
+  const b = document.createElement('button'); b.className = 'glas'; b.textContent = 'Von oben';
+  b.onclick = () => { if (fp.an) fpEnde(); zeigeDecke(false); setzeAnsicht({ pos: [6.4, 17.5, 5.6], ziel: [6.4, 0, 4.95], fov: 45 }, 1.2); markiere(b); };
+  document.getElementById('ansichten').appendChild(b);
+}
+let deckeAus = false;
+function zeigeDecke(an) {
+  deckeAus = !an;
+  scene.traverse(o => { if (!o.isMesh) return; const t = (o.userData && o.userData.tag) || (o.parent && o.parent.userData && o.parent.userData.tag); if (t === 'decke' || t === 'haus') o.visible = an; });
+}
+function markiere(b) { document.querySelectorAll('#leiste button').forEach(x => x.classList.toggle('an', x === b)); }
+
+let flug = null;
+function fovFuer(f) { const asp = innerWidth / innerHeight; return asp < 1 ? Math.min(85, (f || 50) * (1 + (1 - asp) * 0.9)) : (f || 50); }
+function setzeAnsicht(a, dauer) {
+  if (deckeAus && a.pos[1] < 10) zeigeDecke(true);
+  const p1 = new THREE.Vector3(...a.pos), z1 = new THREE.Vector3(...a.ziel);
+  const fov = fovFuer(a.fov);
+  if (dauer && camera.position.distanceTo(p1) > 6) dauer = 0;
+  if (!dauer) { camera.position.copy(p1); controls.target.copy(z1); camera.fov = fov; camera.updateProjectionMatrix(); return; }
+  flug = { t: 0, dauer, p0: camera.position.clone(), z0: controls.target.clone(), p1, z1, f0: camera.fov, f1: fov };
+}
+
+// Selbst laufen (First Person). Computer: Klick ins Bild, Maus schaut, W A S D oder Pfeile laufen, Shift schneller.
+// Handy: linker Daumen Joystick, rechts ziehen umschauen. Wände und Möbel halten auf, Stufen bis 48 cm geht man hoch.
+const fp = { an: false, gier: 0, nick: 0, tasten: {}, joy: null, blick: null, kollision: [] };
+const AUGE = 1.65, RADIUS = 0.28, STUFE = 0.48, UNTEN = new THREE.Vector3(0, -1, 0);
+const fpRay = new THREE.Raycaster(), fpV = new THREE.Vector3();
+const laufen = document.getElementById('laufen'), fpKreuz = document.getElementById('fpkreuz'), fpJoy = document.getElementById('fpjoy');
+const FP_DURCH = /\|(tuer_badge|sfo?_|wp_outline|folie|dekor)/;
+function fpListe() { fp.kollision = []; scene.traverse(o => { if (o.isMesh && o.visible && !o.material.transparent && !FP_DURCH.test(o.name)) fp.kollision.push(o); }); }
+function fpBoden(p) { fpRay.set(fpV.set(p.x, p.y - AUGE + STUFE, p.z), UNTEN); fpRay.far = 4; const h = fpRay.intersectObjects(fp.kollision, false)[0]; return h ? h.point.y : null; }
+function fpFrei(achse, d) {
+  const r = new THREE.Vector3(); r[achse] = Math.sign(d); const fuss = camera.position.y - AUGE;
+  for (const h of [STUFE + 0.05, 0.9, 1.5]) {
+    fpRay.set(fpV.set(camera.position.x, fuss + h, camera.position.z), r); fpRay.far = Math.abs(d) + (h < 0.8 ? 0.06 : RADIUS);
+    if (fpRay.intersectObjects(fp.kollision, false).length) return false;
+  }
+  return true;
+}
+function fpSchritt(dt) {
+  const t = fp.tasten; let vor = 0, seit = 0;
+  if (t.KeyW || t.ArrowUp) vor += 1; if (t.KeyS || t.ArrowDown) vor -= 1;
+  if (t.KeyD) seit += 1; if (t.KeyA) seit -= 1;
+  if (t.ArrowLeft || t.KeyQ) fp.gier += 1.8 * dt; if (t.ArrowRight || t.KeyE) fp.gier -= 1.8 * dt;
+  if (fp.joy) { vor -= fp.joy.dy; seit += fp.joy.dx; }
+  const tempo = (t.ShiftLeft || t.ShiftRight) ? 3.2 : 1.5;
+  const vx = -Math.sin(fp.gier), vz = -Math.cos(fp.gier);
+  let wx = vx * vor - vz * seit, wz = vz * vor + vx * seit;
+  const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; }
+  wx *= tempo * dt; wz *= tempo * dt;
+  if (wx && fpFrei('x', wx)) camera.position.x += wx;
+  if (wz && fpFrei('z', wz)) camera.position.z += wz;
+  const b = fpBoden(camera.position);
+  if (b !== null) camera.position.y += (b + AUGE - camera.position.y) * Math.min(1, dt * 10);
+  camera.rotation.set(fp.nick, fp.gier, 0, 'YXZ');
+}
+function fpStart() {
+  fp.an = true; flug = null; controls.enabled = false; fp.tasten = {};
+  zeigeDecke(true); fpListe();
+  const p = camera.position, zt = controls.target; let dx, dz;
+  const imLaden = zt.x > 5.0 && zt.x < 11.9 && zt.z > 0.3 && zt.z < 9.6;
+  if (p.y >= 0.5 && p.y <= 2.4 && p.x < 11.9) { dx = zt.x - p.x; dz = zt.z - p.z; }
+  else if (imLaden && p.x < 11.9 && fpBoden(fpV.set(zt.x, AUGE + 0.1, zt.z)) !== null) { dx = zt.x - p.x; dz = zt.z - p.z; if (Math.hypot(dx, dz) < 0.01) { dx = 0; dz = -1; } p.set(zt.x, AUGE + 0.1, zt.z); }
+  else { p.set(14.8, 1.2, 5.6); dx = -4; dz = 0; }   // Start draußen auf dem Gehweg vor der Tür
+  fp.gier = Math.atan2(-dx, -dz); fp.nick = 0;
+  const b = fpBoden(p); if (b !== null) p.y = b + AUGE;
+  camera.fov = fovFuer(68); camera.near = 0.05; camera.updateProjectionMatrix();
+  camera.rotation.set(0, fp.gier, 0, 'YXZ');
+  laufen.classList.add('an'); laufen.textContent = '✕ Laufen beenden';
+  fpKreuz.hidden = false; hilfe.innerHTML = HILFE_FP; markiere(null);
+}
+function fpEnde() {
+  fp.an = false; fp.tasten = {}; fp.joy = null; fp.blick = null; fpJoy.hidden = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  camera.getWorldDirection(fpV); controls.target.copy(camera.position).addScaledVector(fpV, 1.5);
+  controls.enabled = true;
+  laufen.classList.remove('an'); laufen.textContent = '🚶 Selbst durch den Laden laufen';
+  fpKreuz.hidden = true; hilfe.innerHTML = HILFE_ORBIT;
+}
+window.mmfp = { fp, fpStart, fpEnde };
+laufen.onclick = () => fp.an ? fpEnde() : fpStart();
+const cv = renderer.domElement;
+cv.addEventListener('click', () => { if (fp.an && !istTouch && !document.pointerLockElement) cv.requestPointerLock?.(); });
+addEventListener('mousemove', e => {
+  if (!fp.an || document.pointerLockElement !== cv) return;
+  fp.gier -= e.movementX * 0.0022; fp.nick = Math.max(-1.35, Math.min(1.35, fp.nick - e.movementY * 0.0022));
+});
+cv.addEventListener('pointerdown', e => {
+  if (!fp.an || document.pointerLockElement) return;
+  if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && !fp.joy) {
+    fp.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+    fpJoy.style.left = e.clientX + 'px'; fpJoy.style.top = e.clientY + 'px'; fpJoy.firstChild.style.transform = ''; fpJoy.hidden = false;
+  } else if (!fp.blick) fp.blick = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!fp.an) return;
+  if (fp.joy && e.pointerId === fp.joy.id) {
+    let dx = (e.clientX - fp.joy.x0) / 50, dy = (e.clientY - fp.joy.y0) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+    fp.joy.dx = Math.abs(dx) < 0.15 ? 0 : dx; fp.joy.dy = Math.abs(dy) < 0.15 ? 0 : dy;
+    fpJoy.firstChild.style.transform = `translate(${dx * 32}px, ${dy * 32}px)`;
+  } else if (fp.blick && e.pointerId === fp.blick.id) {
+    const k = e.pointerType === 'touch' ? 0.005 : 0.004;
+    fp.gier -= (e.clientX - fp.blick.x) * k; fp.nick = Math.max(-1.35, Math.min(1.35, fp.nick - (e.clientY - fp.blick.y) * k));   // Nader 09.12.2026: Blick folgt dem Finger
+    fp.blick.x = e.clientX; fp.blick.y = e.clientY;
+  }
+});
+const fpLos = e => { if (fp.joy && e.pointerId === fp.joy.id) { fp.joy = null; fpJoy.hidden = true; } if (fp.blick && e.pointerId === fp.blick.id) fp.blick = null; };
+addEventListener('pointerup', fpLos); addEventListener('pointercancel', fpLos);
+addEventListener('keydown', e => { if (fp.an) { fp.tasten[e.code] = true; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); } });
+addEventListener('keyup', e => { fp.tasten[e.code] = false; });
+addEventListener('blur', () => { fp.tasten = {}; });
+
+const uhr = new THREE.Clock();
+function schleife() {
+  const dt = Math.min(uhr.getDelta(), 0.05);
+  if (flug) {
+    flug.t += dt / flug.dauer; const k = flug.t >= 1 ? 1 : 1 - Math.pow(1 - flug.t, 3);
+    camera.position.lerpVectors(flug.p0, flug.p1, k); controls.target.lerpVectors(flug.z0, flug.z1, k);
+    camera.fov = flug.f0 + (flug.f1 - flug.f0) * k; camera.updateProjectionMatrix();
+    if (flug.t >= 1) flug = null;
+  }
+  if (fp.an) fpSchritt(dt); else controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(schleife);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+start().catch(e => { status.textContent = 'Fehler beim Laden: ' + e.message; console.error(e); });
+schleife();
+</script>
+</body>
+</html>
